@@ -141,6 +141,16 @@ fn win_close(window: Window) -> Result<(), String> {
     window.close().map_err(|e| e.to_string())
 }
 
+/// 主动开始拖动。
+///
+/// 为什么不让前端靠 `data-tauri-drag-region`：Tauri v2 只认「点中的那个元素本身」，
+/// 顶栏的 brand 里盖着 <i> 和 <small>，点上去 target 是子元素，属性就不生效了。
+/// 直接调 startDragging 才是可靠的。
+#[tauri::command]
+fn win_start_drag(window: Window) -> Result<(), String> {
+    window.start_dragging().map_err(|e| e.to_string())
+}
+
 /* ================= 已安装程序（注册表） ================= */
 
 const UNINSTALL_ROOTS: [(&str, &str); 3] = [
@@ -1037,6 +1047,7 @@ pub fn run() {
             win_minimize,
             win_toggle_maximize,
             win_close,
+            win_start_drag,
             prefs_get,
             prefs_set,
             covenant_launch,
